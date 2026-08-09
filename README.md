@@ -31,12 +31,17 @@ O projeto encontra-se na fase de **Core Engine, Interface Visual e Integração 
    - Implementa a classe `Individuo` que representará cada cobra no Algoritmo Genético.
    - **Sensores Computados**: Converte o estado absoluto de `jogo.py` em uma visão relativa de 11 variáveis binárias (perigos imediatos e direção da maçã).
    - **Cálculo de Fitness**: Aplica a fórmula matemática que recompensa a coleta de maçãs (com peso quadrático) e tempo de vida, penalizando a cobra por andar em círculos (inatividade).
+   - **Gráfico de Evolução**: Implementa a função `salvar_grafico_aprendizado(historico)` que gera e salva o gráfico (`grafico_aprendizado.png`) comparando o Fitness Médio e Máximo por geração.
+
 
 5. **[rede_neural.py](rede_neural.py)**: Rede Neural Artificial (Multilayer Perceptron - MLP).
    - Implementa a estrutura da rede neural com 11 entradas (sensores), uma camada oculta de 10 neurônios e 3 saídas (ações relativas da cobra).
    - **Ativação e Predição**: Utiliza a função ReLU na camada oculta para introduzir não-linearidade e realiza o *forward pass* para predizer a direção.
    - **Manipulação de Pesos**: Possui funções para extrair e definir pesos como um vetor 1D do NumPy (140 coeficientes no total), essencial para a otimização via Algoritmo Genético (Neuroevolução).
    - **Análise Visual**: Permite salvar gráficos de heatmap dos pesos atuais (`pesos_heatmap.png`) para facilitar o diagnóstico do aprendizado.
+
+6. **[genetico.py](genetico.py)**: Operadores do Algoritmo Genético.
+   - Implementa Seleção por Torneio, Crossover, Mutação uniforme e Elitismo para evolução das populações.
 
 ---
 
@@ -51,23 +56,85 @@ A arquitetura do motor de jogo foi desenhada sob medida para plugar a IA nos pr�
 
 ## 🚀 Como Executar
 
-### Pré-requisitos
-Certifique-se de possuir o Python instalado em sua máquina. Instale as dependências executando:
+### 1. Pré-requisitos e Instalação
 
-```bash
-pip install -r requirements.txt
-```
+Certifique-se de ter o **Python 3.8+** instalado em sua máquina.
 
-### Jogar Manualmente
-Para testar os controles físicos, movimentação e renderização:
+1. **(Opcional) Criar e ativar um ambiente virtual**:
+   - **Linux/macOS**:
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     ```
+   - **Windows**:
+     ```cmd
+     python -m venv .venv
+     .venv\Scripts\activate
+     ```
+
+2. **Instalar as dependências**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+---
+
+### 2. Formas de Execução
+
+#### 🎮 Modo Manual (Jogar com o Teclado)
+Para jogar manualmente e testar a física, movimentação e interface gráfica:
 
 ```bash
 python main.py
 ```
+*(ou `python main_ricardo.py`)*
 
-* **Mover**: Setas direcionais ou `W`/`A`/`S`/`D`
-* **Pausar**: Barra de Espaço ou `P`
-* **Reiniciar**: `R` (quando a tela exibir "FIM DE JOGO")
+##### Controles do Jogo:
+* **Mover a cobra**: Setas direcionais (`↑`, `↓`, `←`, `→`) ou teclas `W`, `A`, `S`, `D`
+* **Pausar / Continuar**: Barra de Espaço (`Space`) ou tecla `P`
+* **Reiniciar**: Tecla `R` (quando a tela exibir "FIM DE JOGO")
+
+---
+
+#### 🧬 Modo Treinamento Rápido da IA
+Para executar o ciclo de evolução genética em alta velocidade no terminal:
+
+```bash
+python main_ricardo.py --treinar
+```
+
+---
+
+#### 🎬 Modo Evolução com Visualização ao Vivo (Geração por Geração)
+Para acompanhar visualmente a evolução da IA a cada geração:
+
+```bash
+python main_ricardo.py --evolucao
+```
+*(ou `python main_ricardo.py --treinar-vis`)*
+
+* **Como funciona**:
+  1. Avalia a população da geração atual em segundo plano.
+  2. Apresenta a **animação em tempo real da melhor cobra** daquela geração específica.
+  3. Ao morrer, exibe um breve aviso de transição (`Geração X Finalizada`) e aplica o **Algoritmo Genético** (Seleção, Crossover, Mutação e Elitismo) para evoluir a população para a **Geração X+1**.
+  4. Repete o ciclo permitindo assistir a evolução completa do aprendizado da cobrinha!
+* **Controles na janela durante a animação**:
+  * `N`: Pula a animação da geração atual e vai direto para a próxima geração.
+  * `Espaço` / `P`: Pausa / Retoma a reprodução.
+  * `ESC`: Cancela o treinamento.
+  * Você também pode ajustar a velocidade com `--fps 30` (ex: `python main_ricardo.py --evolucao --fps 35`).
+
+---
+
+#### 👁️ Modo Visualizar a Melhor Cobra Treinada
+Após realizar o treinamento e gerar o arquivo `melhor_cobra.npy`, execute:
+
+```bash
+python main_ricardo.py --ver
+```
+*(ou `python main_ricardo.py --ia`)*
+
+* **O que acontece**: Abre a interface gráfica com a **melhor cobra histórica** jogando em tempo real.
 
 ---
 
@@ -77,3 +144,6 @@ python main.py
 * **Carlos Adauto**
 * **Ricardo Pistori**
 * **Guilherme Rocha**
+
+
+
