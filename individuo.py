@@ -81,9 +81,9 @@ def calcular_sensores(estado_jogo: dict) -> tuple:
     )
 
 def calcular_fitness(passos: int, macas_comidas: int, passos_sem_comer: int) -> float:
-    pontos_sobrevivencia = passos
-    pontos_comida = (macas_comidas**2) * 100
-    penalidade = passos_sem_comer / 2
+    pontos_sobrevivencia = passos*0.1
+    pontos_comida = (macas_comidas**2) * 1000
+    penalidade = passos_sem_comer * 2
 
     fitness = pontos_sobrevivencia + pontos_comida - penalidade 
 
@@ -95,6 +95,36 @@ def registrar_geracao(historico, fitness_scores):
 
     historico['media'].append(media)
     historico['maximo'].append(maximo)
+
+def salvar_grafico_aprendizado(historico: dict, caminho_arquivo: str = "grafico_aprendizado.png"):
+    """
+    Gera e salva um gráfico de linha mostrando a evolução do fitness médio e máximo ao longo das gerações.
+    """
+    import matplotlib.pyplot as plt
+
+    if not historico or "media" not in historico or "maximo" not in historico or len(historico["media"]) == 0:
+        print("Aviso: Histórico de aprendizado vazio. Gráfico não gerado.")
+        return
+
+    geracoes = range(1, len(historico["media"]) + 1)
+
+    plt.figure(figsize=(10, 6))
+    plt.plot(geracoes, historico["media"], label="Fitness Médio", color="#38bdf8", linewidth=2)
+    plt.plot(geracoes, historico["maximo"], label="Fitness Máximo", color="#f43f5e", linewidth=2)
+
+    plt.title("Evolução do Aprendizado (Neuroevolução - Cobrinha IA)", fontsize=14, fontweight="bold", pad=15)
+    plt.xlabel("Geração", fontsize=12)
+    plt.ylabel("Fitness", fontsize=12)
+    plt.grid(True, linestyle="--", alpha=0.6)
+    plt.legend(fontsize=11)
+    plt.tight_layout()
+
+    plt.savefig(caminho_arquivo, dpi=300)
+    plt.close()
+    print(f"📈 Gráfico de aprendizado salvo em: {caminho_arquivo}")
+
+plotar_evolucao = salvar_grafico_aprendizado
+
 
 class Individuo:
     def __init__(self):
