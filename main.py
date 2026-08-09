@@ -2,6 +2,10 @@ import pygame
 import sys
 from jogo import JogoCobrinha
 import visualizacao
+import rede_neural
+import genetico
+import individuo
+import evolui_pop   
 
 def main():
     # Inicialização do Pygame

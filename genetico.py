@@ -2,6 +2,7 @@ import random
 import numpy as np
 
 def selecao_torneio(populacao, fitness_scores, tamanho_torneio=5):
+    
     indices_sorteados = random.sample(range(len(populacao)), tamanho_torneio)
     
     melhor_indice = indices_sorteados[0]
