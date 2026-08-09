@@ -7,12 +7,13 @@ class JogoCobrinha:
         self.reset()
 
     def reset(self):
-        meio_x = self.largura // 2
-        meio_y = self.altura // 2
+        # Escolhe uma posição inicial aleatória, mantendo margem para o corpo de tamanho 3
+        x = random.randint(2, self.largura - 3)
+        y = random.randint(2, self.altura - 3)
         self.corpo = [
-            (meio_x, meio_y),
-            (meio_x - 1, meio_y),
-            (meio_x - 2, meio_y)
+            (x, y),
+            (x - 1, y),
+            (x - 2, y)
         ]
         self.direcao = (1, 0)
         self.fim_de_jogo = False
