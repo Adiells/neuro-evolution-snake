@@ -12,12 +12,12 @@ from genetico import selecao_torneio, crossover, mutacao, elitismo
 # O Aquivo ficou grande porque coloquei o main junto, daí para rodar o main manual é python3 main_ricardo.py e usei argparse para o treino usar o main_ricardo.py --treino
 
 
-TAMANHO_POPULACAO = 300 #não fica muito pesado
-NUMERO_GERACOES = 100 
+TAMANHO_POPULACAO = 100 #não fica muito pesado
+NUMERO_GERACOES = 120
 TAXA_MUTACAO = 0.05
-TAMANHO_TORNEIO = 5 
-NUMERO_ELITES = 5 
-MAX_PASSOS = 1000000000
+TAMANHO_TORNEIO = 5
+NUMERO_ELITES = 2
+MAX_PASSOS = 200*15
 MAX_PASSOS_SEM_COMER = 100 # usei porque o resultado tava convergindo para a estrategia de não comer maçãs e apenas andar os mil passos.
 
 CAMINHO_MELHOR_COBRA = "melhor_cobra.npy"
@@ -75,7 +75,8 @@ def avaliar_individuo(individuo):
     individuo.fitness = calcular_fitness(
         individuo.passos,
         individuo.macas_comidas,
-        individuo.passos_sem_comer
+        individuo.passos_sem_comer,
+        individuo.distancia_maca
     )
 
     return individuo.fitness
@@ -538,7 +539,7 @@ def executar_modo_ia():
             individuo.registrar_passo(comeu_maca)
 
             if comeu_maca:
-                print(f"🍎 Maçã comida pela IA! Score: {jogo.score} | Passos: {jogo.passos} | Passos sem comer: {jogo.passos_sem_comer}" )
+                print(f"🍎 Maçã comida pela IA! Score: {jogo.score} | Passos: {jogo.passos}" )
 
             if jogo.fim_de_jogo:
                 print(f"💀 Fim de jogo da IA! Score final: {jogo.score} | Passos: {jogo.passos}")
