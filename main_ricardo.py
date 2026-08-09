@@ -8,7 +8,7 @@ from rede_neural import RedeNeural
 from individuo import Individuo, registrar_geracao, calcular_fitness
 from genetico import selecao_torneio, crossover, mutacao, elitismo
 
-# O Aquivo ficou grande porque coloquei o main junto, daí para rodar o main manual é main.py e usei argparse para o treino usar o main_ricardo,py --treino
+# O Aquivo ficou grande porque coloquei o main junto, daí para rodar o main manual é python3 main_ricardo.py e usei argparse para o treino usar o main_ricardo.py --treino
 
 
 TAMANHO_POPULACAO = 100 #não fica muito pesado
