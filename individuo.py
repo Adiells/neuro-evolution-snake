@@ -48,11 +48,12 @@ def eh_perigo(proxima_posicao: tuple, corpo: list) -> int:
     if(proxima_posicao[1] < 0 or proxima_posicao[1] >= 20): return 1 
     return 0
 
-
+def calcular_distancia_manhattan(ponto1: tuple, ponto2: tuple) -> int:
+    return abs(ponto1[0] - ponto2[0]) + abs(ponto1[1] - ponto2[1])
 
 def calcular_sensores(estado_jogo: dict) -> tuple:
     cabeca = estado_jogo['cabeca'] # posicao (x, y)
-    direcao = estado_jogo['direcao'] # "Norte, sul, leste, oeste"
+    direcao = estado_jogo['direcao'] # "norte, sul, leste, oeste"
     corpo = estado_jogo['corpo'] # lista de posicoes
     maca = estado_jogo['maca'] # posicao (x, y) da maçã
 
@@ -69,23 +70,42 @@ def calcular_sensores(estado_jogo: dict) -> tuple:
     dir_leste = 1 if direcao == 'leste' else 0
     dir_oeste = 1 if direcao == 'oeste' else 0
 
-    maca_esquerda = 1 if maca[0] < cabeca[0] else 0
-    maca_direita = 1 if maca[0] > cabeca[0] else 0
-    maca_abaixo = 1 if maca[1] > cabeca[1] else 0
-    maca_acima = 1 if maca[1] < cabeca[1] else 0
+    # Vetor de movimento associado à direção atual da cabeça da cobra
+    vetores_movimento = {
+        'norte': (0, -1),
+        'sul': (0, 1),
+        'leste': (1, 0),
+        'oeste': (-1, 0)
+    }
+    movimento_x, movimento_y = vetores_movimento.get(direcao, (1, 0))
+    
+    # Distância no eixo X e Y entre a cabeça da cobra e a maçã
+    distancia_x_ate_maca = maca[0] - cabeca[0]
+    distancia_y_ate_maca = maca[1] - cabeca[1]
+
+    # Projeções para verificar a orientação da maçã relativa à cobra (frente, atrás, esquerda, direita)
+    projecao_frente = (distancia_x_ate_maca * movimento_x) + (distancia_y_ate_maca * movimento_y)
+    projecao_lateral = (distancia_x_ate_maca * movimento_y) - (distancia_y_ate_maca * movimento_x)
+
+    maca_frente = 1 if projecao_frente > 0 else 0
+    maca_atras = 1 if projecao_frente < 0 else 0
+    maca_esquerda = 1 if projecao_lateral > 0 else 0
+    maca_direita = 1 if projecao_lateral < 0 else 0
 
     return (
         perigo_frente, perigo_direita, perigo_esquerda, 
         dir_norte, dir_sul, dir_leste, dir_oeste,
-        maca_esquerda, maca_direita, maca_acima, maca_abaixo
+        maca_frente, maca_direita, maca_esquerda, maca_atras
     )
 
-def calcular_fitness(passos: int, macas_comidas: int, passos_sem_comer: int) -> float:
-    pontos_sobrevivencia = passos*0.1
-    pontos_comida = (macas_comidas**2) * 1000
-    penalidade = passos_sem_comer * 2
+def calcular_fitness(passos: int, macas_comidas: int, passos_sem_comer: int, distancia_maca: float = 0.0) -> float:
+    pontos_sobrevivencia = passos * 0.1
+    pontos_comida = (macas_comidas**2) * 500
+    penalidade = passos_sem_comer * 1.5
 
-    fitness = pontos_sobrevivencia + pontos_comida - penalidade 
+    progresso_direcional = distancia_maca * 3.0
+
+    fitness = pontos_sobrevivencia + pontos_comida - penalidade + progresso_direcional
 
     return max(fitness, 1)
 
@@ -131,6 +151,8 @@ class Individuo:
         self.rede = 0
         self.passos = 0
         self.macas_comidas = 0
+        self.distancia_maca = 0  # Recompensa/penalidade acumulada por aproximação/afastamento da maçã
+        self.ultimo_distancia_maca = None
         self.passos_sem_comer = 0
         self.fitness = 0
         self.vivo = 0
@@ -138,18 +160,32 @@ class Individuo:
     def decidir_acao(self, estado_jogo: dict):
         sensores = calcular_sensores(estado_jogo)
         acao = self.rede.prever(sensores)
+        
+        # Distância de Manhattan atual entre a cabeça e a maçã
+        distancia_maca_atual = calcular_distancia_manhattan(estado_jogo['cabeca'], estado_jogo['maca'])
+        
+        # Comparar com a distância do passo anterior para premiar (+1) ou penalizar (-1.5)
+        if self.ultimo_distancia_maca is not None:
+            if distancia_maca_atual < self.ultimo_distancia_maca:
+                self.distancia_maca += 1.0   # Recompensa por se aproximar da maçã
+            elif distancia_maca_atual > self.ultimo_distancia_maca:
+                self.distancia_maca -= 1.5   # Penalidade leve por se afastar da maçã
+                
+        self.ultimo_distancia_maca = distancia_maca_atual
+        
         return acao 
 
     def registrar_passo(self, comeu_maca: bool):
         self.passos += 1
-        if(comeu_maca):
+        if comeu_maca:
             self.macas_comidas += 1
             self.passos_sem_comer = 0
+            self.ultimo_distancia_maca = None  # Reseta a referência para a nova maçã gerada
         else:
             self.passos_sem_comer += 1
     
     def finalizar(self):
-        self.fitness = calcular_fitness(self.passos, self.macas_comidas, self.passos_sem_comer)
+        self.fitness = calcular_fitness(self.passos, self.macas_comidas, self.passos_sem_comer, self.distancia_maca)
         return self.fitness
 
 
