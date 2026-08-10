@@ -1,6 +1,6 @@
 import pygame
 import sys
-from jogo import JogoCobrinha
+from jogo import JogoCobrinha, LARGURA_GRELHA, ALTURA_GRELHA
 import visualizacao
 
 def main():
@@ -12,8 +12,8 @@ def main():
         print(f"Aviso: Módulo de fontes do Pygame não disponível ({e}). O jogo rodará sem exibir textos na tela.")
 
     # Dimensões do jogo
-    largura_grelha = 20
-    altura_grelha = 20
+    largura_grelha = LARGURA_GRELHA
+    altura_grelha = ALTURA_GRELHA
     fps = 10
 
     # Criar instâncias do jogo

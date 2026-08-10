@@ -3,7 +3,7 @@ import os
 import sys
 import numpy as np
 import pygame
-from jogo import JogoCobrinha
+from jogo import JogoCobrinha, LARGURA_GRELHA, ALTURA_GRELHA
 import visualizacao
 from rede_neural import RedeNeural
 from individuo import Individuo, registrar_geracao, calcular_fitness, salvar_grafico_aprendizado
@@ -229,8 +229,8 @@ def executar_modo_manual():
             "O jogo rodará sem exibir textos na tela."
         )
 
-    largura_grelha = 20
-    altura_grelha = 20
+    largura_grelha = LARGURA_GRELHA
+    altura_grelha = ALTURA_GRELHA
     fps = 10
 
     jogo = JogoCobrinha(
@@ -477,8 +477,8 @@ def executar_modo_ia():
     except (ImportError, NotImplementedError, AttributeError) as e:
         print(f"Aviso: Módulo de fontes do Pygame não disponível ({e}).")
 
-    largura_grelha = 20
-    altura_grelha = 20
+    largura_grelha = LARGURA_GRELHA
+    altura_grelha = ALTURA_GRELHA
     fps = 20
 
     jogo = JogoCobrinha(largura_grelha, altura_grelha)
@@ -610,8 +610,8 @@ def treinar_com_visualizacao(fps=25):
     except Exception:
         pass
 
-    largura_grelha = 20
-    altura_grelha = 20
+    largura_grelha = LARGURA_GRELHA
+    altura_grelha = ALTURA_GRELHA
 
     jogo_vis = JogoCobrinha(largura_grelha, altura_grelha)
     largura_tela, altura_tela = visualizacao.obter_tamanho_tela(largura_grelha, altura_grelha)
