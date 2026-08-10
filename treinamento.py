@@ -13,7 +13,7 @@ from genetico import selecao_torneio, crossover, mutacao, elitismo
 
 
 TAMANHO_POPULACAO = 100 #não fica muito pesado
-NUMERO_GERACOES = 120
+NUMERO_GERACOES = 100
 TAXA_MUTACAO = 0.05
 TAMANHO_TORNEIO = 5
 NUMERO_ELITES = 2
@@ -479,7 +479,7 @@ def executar_modo_ia():
 
     largura_grelha = 20
     altura_grelha = 20
-    fps = 10
+    fps = 20
 
     jogo = JogoCobrinha(largura_grelha, altura_grelha)
     largura_tela, altura_tela = visualizacao.obter_tamanho_tela(largura_grelha, altura_grelha)
