@@ -1,7 +1,10 @@
 import random
 
+LARGURA_GRELHA = 20
+ALTURA_GRELHA = 20
+
 class JogoCobrinha:
-    def __init__(self, largura=20, altura=20):
+    def __init__(self, largura=LARGURA_GRELHA, altura=ALTURA_GRELHA):
         self.largura = largura
         self.altura = altura
         self.reset()
