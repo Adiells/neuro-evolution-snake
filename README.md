@@ -1,158 +1,155 @@
-# 🐍🧠 NeuroEvolution Snake (Cobrinha IA)
+# NeuroEvolution Snake
 
-Este projeto implementa o clássico jogo da cobrinha (Snake) com uma arquitetura de engenharia de software desacoplada, projetada especificamente para suportar o treinamento de inteligência artificial através de **Neuroevolução** (Rede Neural Artificial + Algoritmo Genético).
+Jogo da cobrinha em Python com uma IA treinada por neuroevolucao: uma rede neural simples toma decisoes em tempo real, enquanto um algoritmo genetico evolui populacoes de cobras ate encontrar agentes melhores.
 
----
+O projeto combina game loop com Pygame, simulacao headless para treinamento rapido, sensores de ambiente, funcao de fitness, selecao, crossover, mutacao e visualizacoes do aprendizado.
 
-## 📌 Estado Atual do Projeto
+## Destaques
 
-O projeto encontra-se na fase de **Core Engine, Interface Visual e Integração com IA**. Toda a física do jogo, regras, renderização e controle de loop manual estão prontos e testados. Os mecanismos básicos para avaliação da Inteligência Artificial (sensores e fitness) também já foram implementados.
+- Motor do Snake separado da interface grafica.
+- Rede neural MLP com 11 entradas, camada oculta e 3 saidas de decisao.
+- Algoritmo genetico com selecao por torneio, crossover, mutacao e elitismo.
+- Modo manual para jogar e validar a mecanica.
+- Modo de treinamento em lote para evoluir a IA.
+- Visualizacao da melhor cobra treinada.
+- Graficos para acompanhar fitness e conexoes da rede neural.
 
-### Módulos Implementados
+## Stack
 
-1. **[jogo.py](jogo.py)**: Lógica pura do jogo.
-   - Controla o corpo da cobra, spawn de maçãs, contagem de passos e colisão física (paredes e corpo).
-   - **Independência de Interface**: Não utiliza nenhuma biblioteca gráfica, permitindo rodar em modo *headless* (sem tela) para treinamento em alta velocidade (lote).
-   - **Rastreamento de Métricas**: Já computa as variáveis cruciais para a função de aptidão (*fitness*):
-     - `score`: Número de maçãs comidas.
-     - `passos`: Tempo total de sobrevivência.
-     - `passos_sem_comer`: Contador de inatividade para penalizar e evitar loops infinitos.
+- Python
+- Pygame
+- NumPy
+- Matplotlib
 
-2. **[visualizacao.py](visualizacao.py)**: Engine de renderização com Pygame.
-   - Visual moderno em *Slate Dark Mode* e gradientes de cor ao longo do corpo da cobra.
-   - Detalhes visuais (olhos dinâmicos na cabeça da cobra que se orientam de acordo com a direção).
-   - **Resiliência a Dependências**: Suporta fallback automático e logs em terminal caso o sistema operacional não tenha suporte à renderização de fontes TTF do Pygame.
+## Estrutura
 
-3. **[main.py](main.py)**: Orquestrador do loop de jogo (10 FPS) e manipulador de eventos de entrada física (teclado).
-   - Suporte a comandos manuais (W, A, S, D ou setas direcionais).
-   - Atalhos rápidos de pausa (`Space` ou `P`) e reinicialização (`R` após fim de jogo).
-
-4. **[individuo.py](individuo.py)**: Camada de Abstração do Agente (IA).
-   - Implementa a classe `Individuo` que representará cada cobra no Algoritmo Genético.
-   - **Sensores Computados**: Converte o estado absoluto de `jogo.py` em uma visão relativa de 11 variáveis binárias (perigos imediatos e direção da maçã).
-   - **Cálculo de Fitness**: Aplica a fórmula matemática que recompensa a coleta de maçãs (com peso quadrático) e tempo de vida, penalizando a cobra por andar em círculos (inatividade).
-   - **Gráfico de Evolução**: Implementa a função `salvar_grafico_aprendizado(historico)` que gera e salva o gráfico (`grafico_aprendizado.png`) comparando o Fitness Médio e Máximo por geração.
-
-5. **[rede_neural.py](rede_neural.py)**: Rede Neural Artificial (Multilayer Perceptron - MLP).
-   - Implementa a estrutura da rede neural com 11 entradas (sensores), uma camada oculta de 10 neurônios e 3 saídas (ações relativas da cobra).
-   - **Ativação e Predição**: Utiliza a função ReLU na camada oculta para introduzir não-linearidade e realiza o *forward pass* para predizer a direção.
-   - **Manipulação de Pesos**: Possui funções para extrair e definir pesos como um vetor 1D do NumPy (140 coeficientes no total), essencial para a otimização via Algoritmo Genético (Neuroevolução).
-   - **Análise Visual**: Permite salvar gráficos de heatmap dos pesos atuais (`pesos_heatmap.png`) para facilitar o diagnóstico do aprendizado.
-
-6. **[genetico.py](genetico.py)**: Operadores do Algoritmo Genético.
-   - Implementa Seleção por Torneio, Crossover, Mutação uniforme e Elitismo para evolução das populações.
-
-7. **[treinamento.py](treinamento.py)**: Orquestrador do ciclo evolutivo e treinamento da IA.
-   - Gerencia a população ao longo das gerações, executando o loop de avaliação, seleção, crossover, mutação e elitismo.
-
-8. **[desenhar_rede.py](desenhar_rede.py)**: Utilitário de Visualização da Rede Neural.
-   - Plota a arquitetura da rede neural em formato de grafo de conexões, lendo os pesos do modelo (`melhor_cobra.npy`) para representar visualmente a força de cada sinapse (vermelho para positivo/estímulo e azul para negativo/inibição).
-
----
-
-## 🧠 Preparado para Neuroevolução
-
-A arquitetura do motor de jogo foi desenhada sob medida para plugar a IA nos próximos passos:
-* **Entradas (Sensores)**: Totalmente funcionais através do `individuo.py`.
-* **Processamento (Rede Neural)**: Estrutura MLP definida em [rede_neural.py](rede_neural.py) pronta para o forward pass.
-* **Saídas (Decisões Relativas)**: O método `passo()` de [jogo.py](jogo.py#L37) aceita ações de rotação relativa de 90° (`0 = seguir em frente`, `1 = virar esquerda`, `2 = virar direita`), mapeando exatamente as 3 saídas da Rede Neural conectada na classe `Individuo`.
-
----
-
-## 🚀 Como Executar
-
-### 1. Pré-requisitos e Instalação
-
-Certifique-se de ter o **Python 3.8+** instalado em sua máquina.
-
-1. **(Opcional) Criar e ativar um ambiente virtual**:
-   - **Linux/macOS**:
-     ```bash
-     python3 -m venv .venv
-     source .venv/bin/activate
-     ```
-   - **Windows**:
-     ```cmd
-     python -m venv .venv
-     .venv\Scripts\activate
-     ```
-
-2. **Instalar as dependências**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
----
-
-### 2. Formas de Execução
-
-#### 🎮 Modo Manual (Jogar com o Teclado)
-Para jogar manualmente e testar a física, movimentação e interface gráfica:
-
-```bash
-python main.py
+```text
+.
+├── src/
+│   ├── main.py              # Jogo manual com Pygame
+│   ├── treinamento.py       # Treinamento e visualizacao da IA
+│   ├── jogo.py              # Regras puras do Snake
+│   ├── visualizacao.py      # Renderizacao do jogo
+│   ├── individuo.py         # Agente, sensores e fitness
+│   ├── rede_neural.py       # Rede neural MLP
+│   └── genetico.py          # Operadores geneticos
+├── scripts/
+│   └── desenhar_rede.py     # Gera imagem das conexoes neurais
+├── docs/                    # Documentacao tecnica e planejamento
+├── melhor_cobra.npy         # Pesos da melhor cobra treinada
+├── requirements.txt
+└── README.md
 ```
 
-##### Controles do Jogo:
-* **Mover a cobra**: Setas direcionais (`↑`, `↓`, `←`, `→`) ou teclas `W`, `A`, `S`, `D`
-* **Pausar / Continuar**: Barra de Espaço (`Space`) ou tecla `P`
-* **Reiniciar**: Tecla `R` (quando a tela exibir "FIM DE JOGO")
+## Como Rodar
 
----
-
-#### 🧬 Modo Treinamento Rápido da IA
-Para executar o ciclo de evolução genética em alta velocidade no terminal:
+Crie um ambiente virtual e instale as dependencias:
 
 ```bash
-python treinamento.py --treinar
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
----
+No Windows:
 
-#### 🎬 Modo Evolução com Visualização ao Vivo (Geração por Geração)
-Para acompanhar visualmente a evolução da IA a cada geração:
+```cmd
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### Jogar Manualmente
 
 ```bash
-python treinamento.py --evolucao
+python src/main.py
 ```
 
-* **Como funciona**:
-  1. Avalia a população da geração atual em segundo plano.
-  2. Apresenta a **animação em tempo real da melhor cobra** daquela geração específica.
-  3. Ao morrer, exibe um breve aviso de transição (`Geração X Finalizada`) e aplica o **Algoritmo Genético** (Seleção, Crossover, Mutação e Elitismo) para evoluir a população para a **Geração X+1**.
-  4. Repete o ciclo permitindo assistir a evolução completa do aprendizado da cobrinha!
-* **Controles na janela durante a animação**:
-  * `N`: Pula a animação da geração atual e vai direto para a próxima geração.
-  * `Espaço` / `P`: Pausa / Retoma a reprodução.
-  * `ESC`: Cancela o treinamento.
-  * Você também pode ajustar a velocidade com `--fps 30` (ex: `python treinamento.py --evolucao --fps 35`).
+Controles:
 
----
+- Setas ou `W`, `A`, `S`, `D`: mover
+- `Space` ou `P`: pausar
+- `R`: reiniciar apos fim de jogo
 
-#### 👁️ Modo Visualizar a Melhor Cobra Treinada
-Após realizar o treinamento e gerar o arquivo `melhor_cobra.npy`, execute:
+### Treinar a IA
 
 ```bash
-python treinamento.py --ver
+python src/treinamento.py --treinar
 ```
 
-* **O que acontece**: Abre a interface gráfica com a **melhor cobra histórica** jogando em tempo real (20 FPS).
+O treinamento avalia uma populacao de individuos, seleciona os melhores, aplica crossover e mutacao, e salva os pesos do melhor agente em `melhor_cobra.npy`.
 
----
-
-#### 🎨 Modo Visualizar Conexões Neurais
-Para renderizar e salvar o grafo visual detalhado das conexões e pesos sinápticos do seu melhor modelo treinado:
+### Assistir a Melhor Cobra
 
 ```bash
-python desenhar_rede.py
+python src/treinamento.py --ver
 ```
-* **Resultado**: Salva o arquivo `rede_neural_conexoes.png` na raiz do projeto com o diagrama explicativo dos pesos.
 
----
+Esse modo carrega `melhor_cobra.npy` e mostra a IA jogando em tempo real.
 
-## 👥 Participantes do Projeto
+### Acompanhar Evolucao Visualmente
 
-* **Adiel Emilson**
-* **Carlos Adauto**
-* **Ricardo Pistori**
-* **Guilherme Rocha**
+```bash
+python src/treinamento.py --evolucao
+```
+
+Durante a visualizacao:
+
+- `N`: pula para a proxima geracao
+- `Space` ou `P`: pausa
+- `ESC`: cancela
+
+Tambem e possivel ajustar o FPS:
+
+```bash
+python src/treinamento.py --evolucao --fps 35
+```
+
+### Gerar Visualizacao da Rede
+
+```bash
+python scripts/desenhar_rede.py
+```
+
+O script gera `rede_neural_conexoes.png`, uma representacao visual dos pesos da rede neural.
+
+## Como a IA Funciona
+
+Cada individuo da populacao representa uma cobra controlada por uma rede neural. A entrada da rede e composta por sensores simples do ambiente, incluindo perigos proximos, direcao atual e posicao relativa da maca.
+
+A rede retorna uma das tres acoes possiveis:
+
+- seguir em frente
+- virar a esquerda
+- virar a direita
+
+Depois de cada partida, a cobra recebe uma pontuacao de fitness baseada em sobrevivencia, quantidade de macas comidas e penalizacao por ficar muito tempo sem evoluir no jogo. As melhores cobras sao preservadas e combinadas para formar a proxima geracao.
+
+## Resultados Gerados
+
+Durante o uso do projeto, alguns arquivos podem ser gerados na raiz:
+
+- `melhor_cobra.npy`: pesos do melhor agente encontrado.
+- `grafico_aprendizado.png`: evolucao do fitness por geracao.
+- `rede_neural_conexoes.png`: visualizacao das conexoes da rede.
+
+## Documentacao Extra
+
+Materiais de apoio, explicacoes e planejamento estao em `docs/`:
+
+- `DOCUMENTACAO_COMPLETA_IA.md`
+- `EXPLICACAO_SENSORES_MACA.md`
+- `GUIA_PROJETO_COBRINHA_IA.md`
+- `DELEGACAO_EQUIPE_IA.md`
+- `PLANO_INDIVIDUAL_ADIEL.md`
+
+## Autores
+
+- Adiel Emilson
+- Carlos Adauto
+- Ricardo Pistori
+- Guilherme Rocha
+
+## Portfolio
+
+Este projeto demonstra uma aplicacao pratica de inteligencia artificial evolutiva em um ambiente interativo. A implementacao valoriza separacao de responsabilidades, simulacao eficiente para treinamento, visualizacao grafica e experimentacao com algoritmos geneticos aplicados a jogos.
