@@ -99,11 +99,11 @@ def calcular_sensores(estado_jogo: dict) -> tuple:
     )
 
 def calcular_fitness(passos: int, macas_comidas: int, passos_sem_comer: int, distancia_maca: float = 0.0) -> float:
-    pontos_sobrevivencia = passos * 0.1
-    pontos_comida = (macas_comidas**2) * 500
+    pontos_sobrevivencia = passos * 0.2
+    pontos_comida = (macas_comidas**2) * 300
     penalidade = passos_sem_comer * 1.5
 
-    progresso_direcional = distancia_maca * 3.0
+    progresso_direcional = distancia_maca * 2 
 
     fitness = pontos_sobrevivencia + pontos_comida - penalidade + progresso_direcional
 
