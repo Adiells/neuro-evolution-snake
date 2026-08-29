@@ -133,15 +133,6 @@ Durante o uso do projeto, alguns arquivos podem ser gerados na raiz:
 - `grafico_aprendizado.png`: evolucao do fitness por geracao.
 - `rede_neural_conexoes.png`: visualizacao das conexoes da rede.
 
-## Documentacao Extra
-
-Materiais de apoio, explicacoes e planejamento estao em `docs/`:
-
-- `DOCUMENTACAO_COMPLETA_IA.md`
-- `EXPLICACAO_SENSORES_MACA.md`
-- `GUIA_PROJETO_COBRINHA_IA.md`
-- `DELEGACAO_EQUIPE_IA.md`
-- `PLANO_INDIVIDUAL_ADIEL.md`
 
 ## Autores
 
