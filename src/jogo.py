@@ -1,6 +1,6 @@
 import random
 
-LARGURA_GRELHA = 20
+LARGURA_GRELHA = 40
 ALTURA_GRELHA = 20
 
 class JogoCobrinha:

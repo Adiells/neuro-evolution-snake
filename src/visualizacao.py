@@ -1,7 +1,15 @@
 import pygame
 
-LARGURA_CELULA = 20
-ALTURA_CABECALHO = 60
+# Escolha a resolução (16:9) desejada: "800x450" ou "1200x675"
+RESOLUCAO_DESEJADA = "800x450"  # ou "1200x675"
+
+if RESOLUCAO_DESEJADA == "1200x675":
+    LARGURA_CELULA = 30
+    ALTURA_CABECALHO = 75
+else:
+    # Padrão: 800x450
+    LARGURA_CELULA = 20
+    ALTURA_CABECALHO = 50
 
 # Cores
 COR_BG = (15, 23, 42)          # Slate 900
@@ -56,7 +64,8 @@ def desenhar_jogo(tela, jogo, fonte_titulo, fonte_sub):
         # Corpo da maçã
         pygame.draw.circle(tela, COR_MACA, centro, raio)
         # Detalhe brilhante
-        pygame.draw.circle(tela, (255, 255, 255), (centro[0] - 2, centro[1] - 2), 2)
+        offset_brilho = max(1, LARGURA_CELULA // 10)
+        pygame.draw.circle(tela, (255, 255, 255), (centro[0] - offset_brilho, centro[1] - offset_brilho), offset_brilho)
 
     # 5. Desenhar Cobra
     for i, (cx, cy) in enumerate(jogo.corpo):
@@ -69,20 +78,24 @@ def desenhar_jogo(tela, jogo, fonte_titulo, fonte_sub):
             dx, dy = jogo.direcao
             px, py = cx * LARGURA_CELULA, ALTURA_CABECALHO + cy * LARGURA_CELULA
             
-            # Desenhar olhinhos dependendo da direção
+            # Desenhar olhinhos dependendo da direção (escala com LARGURA_CELULA)
             cor_olho = (15, 23, 42)
+            r_olho = max(2, int(LARGURA_CELULA * 0.1))
+            offset_largo = int(LARGURA_CELULA * 0.7)
+            offset_estreito = int(LARGURA_CELULA * 0.3)
+            
             if dx == 1:   # Leste
-                pygame.draw.circle(tela, cor_olho, (px + 14, py + 6), 2)
-                pygame.draw.circle(tela, cor_olho, (px + 14, py + 14), 2)
+                pygame.draw.circle(tela, cor_olho, (px + offset_largo, py + offset_estreito), r_olho)
+                pygame.draw.circle(tela, cor_olho, (px + offset_largo, py + offset_largo), r_olho)
             elif dx == -1: # Oeste
-                pygame.draw.circle(tela, cor_olho, (px + 6, py + 6), 2)
-                pygame.draw.circle(tela, cor_olho, (px + 6, py + 14), 2)
+                pygame.draw.circle(tela, cor_olho, (px + offset_estreito, py + offset_estreito), r_olho)
+                pygame.draw.circle(tela, cor_olho, (px + offset_estreito, py + offset_largo), r_olho)
             elif dy == 1:  # Sul
-                pygame.draw.circle(tela, cor_olho, (px + 6, py + 14), 2)
-                pygame.draw.circle(tela, cor_olho, (px + 14, py + 14), 2)
+                pygame.draw.circle(tela, cor_olho, (px + offset_estreito, py + offset_largo), r_olho)
+                pygame.draw.circle(tela, cor_olho, (px + offset_largo, py + offset_largo), r_olho)
             elif dy == -1: # Norte
-                pygame.draw.circle(tela, cor_olho, (px + 6, py + 6), 2)
-                pygame.draw.circle(tela, cor_olho, (px + 14, py + 6), 2)
+                pygame.draw.circle(tela, cor_olho, (px + offset_estreito, py + offset_estreito), r_olho)
+                pygame.draw.circle(tela, cor_olho, (px + offset_largo, py + offset_estreito), r_olho)
         else:
             # Corpo
             # Interpolação de cor opcional para gradiente

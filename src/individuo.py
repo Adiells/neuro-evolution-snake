@@ -1,3 +1,5 @@
+from jogo import LARGURA_GRELHA, ALTURA_GRELHA
+
 def calcular_posicao(cabeca: tuple, direcao_atual: str, direcao_relativa: str) -> tuple:
     x, y = cabeca
     if(direcao_atual == 'norte'):
@@ -44,8 +46,8 @@ def eh_perigo(proxima_posicao: tuple, corpo: list) -> int:
     Retorna 1 se houver perigo e 0 se não 
     """
     if(proxima_posicao in corpo): return 1
-    if(proxima_posicao[0] < 0 or proxima_posicao[0] >= 20): return 1
-    if(proxima_posicao[1] < 0 or proxima_posicao[1] >= 20): return 1 
+    if(proxima_posicao[0] < 0 or proxima_posicao[0] >= LARGURA_GRELHA): return 1
+    if(proxima_posicao[1] < 0 or proxima_posicao[1] >= ALTURA_GRELHA): return 1 
     return 0
 
 def calcular_distancia_manhattan(ponto1: tuple, ponto2: tuple) -> int:
