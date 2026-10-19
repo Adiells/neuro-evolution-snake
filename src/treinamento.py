@@ -12,11 +12,12 @@ from genetico import selecao_torneio, crossover, mutacao, elitismo
 # O Aquivo ficou grande porque coloquei o main junto, daí para rodar o main manual é python3 main_ricardo.py e usei argparse para o treino usar o main_ricardo.py --treino
 
 
-TAMANHO_POPULACAO = 100 #não fica muito pesado
-NUMERO_GERACOES = 100
+TAMANHO_POPULACAO = 200 #não fica muito pesado
+NUMERO_GERACOES = 1000
+ITERACOES_SEM_MELHORA = 10
 TAXA_MUTACAO = 0.05
 TAMANHO_TORNEIO = 5
-NUMERO_ELITES = 2
+NUMERO_ELITES = 5
 MAX_PASSOS = 200*15
 MAX_PASSOS_SEM_COMER = 100 # usei porque o resultado tava convergindo para a estrategia de não comer maçãs e apenas andar os mil passos.
 
@@ -120,6 +121,8 @@ def treinar():
 
     melhor_individuo = None
     melhor_fitness = float("-inf")
+    maior_media = float("-inf")
+    geracoes_sem_melhora = 0
 
     for geracao in range(NUMERO_GERACOES):
         print(
@@ -128,23 +131,40 @@ def treinar():
         )
 
         fitness_scores = []
+        melhor_da_geracao = None
+        maior_fitness_geracao = float("-inf")
 
         for individuo in populacao:
             fitness = avaliar_individuo(individuo)
             fitness_scores.append(fitness)
 
+            if fitness > maior_fitness_geracao:
+                maior_fitness_geracao = fitness
+                melhor_da_geracao = clonar_individuo(individuo)
+                melhor_da_geracao.fitness = individuo.fitness
+                melhor_da_geracao.passos = individuo.passos
+                melhor_da_geracao.macas_comidas = individuo.macas_comidas
+                melhor_da_geracao.passos_sem_comer = individuo.passos_sem_comer
+
             if fitness > melhor_fitness:
                 melhor_fitness = fitness
-                melhor_individuo = clonar_individuo(individuo)
-                melhor_individuo.fitness = individuo.fitness
-                melhor_individuo.passos = individuo.passos
-                melhor_individuo.macas_comidas = individuo.macas_comidas
-                melhor_individuo.passos_sem_comer = individuo.passos_sem_comer
 
         registrar_geracao(
             historico,
             fitness_scores
         )
+
+        media_geracao = historico['media'][-1]
+        if media_geracao > maior_media:
+            maior_media = media_geracao
+            melhor_individuo = clonar_individuo(melhor_da_geracao)
+            melhor_individuo.fitness = melhor_da_geracao.fitness
+            melhor_individuo.passos = melhor_da_geracao.passos
+            melhor_individuo.macas_comidas = melhor_da_geracao.macas_comidas
+            melhor_individuo.passos_sem_comer = melhor_da_geracao.passos_sem_comer
+            geracoes_sem_melhora = 0
+        else:
+            geracoes_sem_melhora += 1
 
         print(
             f"Fitness médio: "
@@ -155,6 +175,13 @@ def treinar():
             f"Fitness máximo: "
             f"{historico['maximo'][-1]:.2f}"
         )
+
+        if ITERACOES_SEM_MELHORA is not None and geracoes_sem_melhora >= ITERACOES_SEM_MELHORA:
+            print(
+                f"\n⏹️ Parada antecipada: {ITERACOES_SEM_MELHORA} "
+                f"gerações consecutivas sem melhora na média."
+            )
+            break
 
         if geracao == NUMERO_GERACOES - 1:
             break
@@ -641,6 +668,8 @@ def treinar_com_visualizacao(fps=25):
 
     melhor_global = None
     melhor_fitness_global = float("-inf")
+    maior_media_global = float("-inf")
+    geracoes_sem_melhora = 0
 
     print(f"🧬 Iniciando Treinamento com Visualização ({NUMERO_GERACOES} Gerações)!")
     print("Controles na janela: ESPAÇO/P = Pausar | N = Pular animação da geração atual | ESC = Sair")
@@ -665,12 +694,18 @@ def treinar_com_visualizacao(fps=25):
 
             if fitness > melhor_fitness_global:
                 melhor_fitness_global = fitness
-                melhor_global = clonar_individuo(individuo)
-                melhor_global.fitness = fitness
 
         registrar_geracao(historico, fitness_scores)
         media_fit = historico['media'][-1]
         max_fit = historico['maximo'][-1]
+
+        if media_fit > maior_media_global:
+            maior_media_global = media_fit
+            melhor_global = clonar_individuo(melhor_da_geracao)
+            melhor_global.fitness = melhor_da_geracao.fitness
+            geracoes_sem_melhora = 0
+        else:
+            geracoes_sem_melhora += 1
 
         print(f"\n===== GERAÇÃO {geracao + 1}/{NUMERO_GERACOES} =====")
         print(f"Fitness Médio: {media_fit:.2f} | Fitness Máximo: {max_fit:.2f}")
@@ -761,6 +796,10 @@ def treinar_com_visualizacao(fps=25):
             pygame.time.wait(400)
 
         # 4. Evolução Genética (Seleção, Crossover, Mutação, Elitismo)
+        if ITERACOES_SEM_MELHORA is not None and geracoes_sem_melhora >= ITERACOES_SEM_MELHORA:
+            print(f"\n⏹️ Parada antecipada: {ITERACOES_SEM_MELHORA} gerações consecutivas sem melhora na média.")
+            break
+
         if geracao == NUMERO_GERACOES - 1:
             break
 

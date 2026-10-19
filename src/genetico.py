@@ -16,33 +16,50 @@ def selecao_torneio(populacao, fitness_scores, tamanho_torneio=5):
     return populacao[melhor_indice]
 
 def crossover(pesos_pai, pesos_mae):
-    tamanho = len(pesos_pai)
-    pesos_filho = np.zeros(tamanho)
-    
-    for i in range(tamanho):
-        if random.random() < 0.5:
-            pesos_filho[i] = pesos_pai[i]
-        else:
-            pesos_filho[i] = pesos_mae[i]
+    tamanho = len(pesos_pai) - 1
+    corte = random.randint(0, tamanho)
+
+    pesos_filho_1 = np.concatenate((pesos_pai[:tamanho], pesos_mae[tamanho:]))
+    pesos_filho_2 = np.concatenate((pesos_pai[tamanho:], pesos_mae[:tamanho]))
             
-    return pesos_filho
+    return pesos_filho_1 if random.random() > 0.5 else pesos_filho_2
 
 def mutacao(pesos, taxa=0.1):
     pesos_mutados = np.copy(pesos)
-    tamanho = len(pesos_mutados)
+    tamanho = len(pesos_mutados) - 1
+    peso_mutado = random.randint(0, tamanho)
+
+    ruido = random.uniform(-0.5, 0.5)
+
+    pesos_mutados[peso_mutado] += ruido if pesos_mutados[peso_mutado] + ruido <= abs(1) else 1 if ruido >= 0 else -1
     
-    for i in range(tamanho):
-        if random.random() < taxa:
-            ruido = random.uniform(-0.5, 0.5)
-            pesos_mutados[i] += ruido
-            
     return pesos_mutados
 
+def selecao_roleta_unica(populacao, fitness_scores, n=5):
+    pop_restante = list(populacao)
+    fit_restante = list(fitness_scores)
+    
+    sobreviventes = []
+    
+    for _ in range(min(n, len(pop_restante))):
+        soma_total = sum(fit_restante)
+        
+        if soma_total <= 0:
+            escolhido = random.randrange(len(pop_restante))
+        else:
+            r = random.uniform(0, soma_total)
+            acumulado = 0
+            escolhido = 0
+            for i, f in enumerate(fit_restante):
+                acumulado += f
+                if acumulado >= r:
+                    escolhido = i
+                    break
+                    
+        sobreviventes.append(pop_restante.pop(escolhido))
+        fit_restante.pop(escolhido)
+        
+    return sobreviventes
+
 def elitismo(populacao, fitness_scores, n=5):
-    pares = list(zip(populacao, fitness_scores))
-    
-    pares_ordenados = sorted(pares, key=lambda par: par[1], reverse=True)
-    
-    elite = [par[0] for par in pares_ordenados[:n]]
-    
-    return elite
+    return selecao_roleta_unica(populacao, fitness_scores, n)
